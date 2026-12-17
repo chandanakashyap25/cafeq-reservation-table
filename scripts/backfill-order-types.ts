@@ -1,7 +1,7 @@
-// Back‑fill script for order_type values
-// Run with: `node scripts/backfill-order-types.ts`
-import { getPublicClient } from "@/lib/bookings.functions"; // re‑use Supabase client helper
-import { ORDER_TYPE_VALUES } from "@/lib/order-types";
+// Backfill script for missing or non-canonical order_type values.
+// Run with: `npx tsx scripts/backfill-order-types.ts`
+import { getPublicClient } from "@/lib/bookings.functions";
+import { ORDER_TYPE_VALUES, normalizeOrderType } from "@/lib/order-types";
 
 async function backfill() {
   const supabase = getPublicClient();
@@ -10,11 +10,9 @@ async function backfill() {
     process.exit(1);
   }
 
-  // Fetch rows where order_type is null or not a recognized value
   const { data, error } = await supabase
     .from("bookings")
-    .select("code, order_type")
-    .neq("order_type", null);
+    .select("code, order_type");
 
   if (error) {
     console.error("Failed to fetch bookings:", error);
@@ -22,37 +20,36 @@ async function backfill() {
   }
 
   if (!data || data.length === 0) {
-    console.log("No bookings need back‑filling.");
+    console.log("No bookings found.");
     return;
   }
 
-  const updates: any[] = [];
-  for (const row of data as any[]) {
-    const normalized = ORDER_TYPE_VALUES.includes(row.order_type as any)
-      ? row.order_type
-      : "DINE_IN"; // fallback to default
-    if (normalized !== row.order_type) {
-      updates.push({ code: row.code, order_type: normalized });
+  let updatedCount = 0;
+  for (const row of data) {
+    const isCanonical =
+      typeof row.order_type === "string" &&
+      (ORDER_TYPE_VALUES as readonly string[]).includes(row.order_type);
+    if (isCanonical) continue;
+
+    const normalized = normalizeOrderType(row.order_type);
+    const { error: updateErr } = await supabase
+      .from("bookings")
+      .update({ order_type: normalized })
+      .eq("code", row.code);
+
+    if (updateErr) {
+      console.error(`Failed to update booking ${row.code}:`, updateErr);
+      process.exit(1);
     }
+    updatedCount++;
   }
 
-  if (updates.length === 0) {
-    console.log("All order_type values already valid.");
+  if (updatedCount === 0) {
+    console.log("All order_type values are already valid.");
     return;
   }
 
-  // Perform upserts (on conflict code)
-  const { error: upsertErr } = await supabase
-    .from("bookings")
-    .upsert(updates, { onConflict: "code" })
-    .select();
-
-  if (upsertErr) {
-    console.error("Failed to upsert updates:", upsertErr);
-    process.exit(1);
-  }
-
-  console.log(`Back‑filled ${updates.length} bookings.");
+  console.log(`Backfilled ${updatedCount} bookings.`);
 }
 
 backfill().catch((e) => {

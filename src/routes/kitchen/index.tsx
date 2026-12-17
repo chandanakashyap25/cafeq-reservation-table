@@ -42,6 +42,7 @@ import {
   getOrderTypeDetails,
   getOrderStatusLabel,
   ORDER_TYPE_VALUES,
+  type OrderType,
 } from "@/lib/order-types";
 import {
   averagePrepMinutes,
@@ -86,7 +87,7 @@ export const Route = createFileRoute("/kitchen/")({
 });
 
 type StationFilter = "All" | "Beverages" | "Momos" | "Fast Food" | "Desserts" | "Cocktails";
-type OrderTypeFilter = "All" | "dine_in" | "takeaway" | "delivery";
+type OrderTypeFilter = "All" | OrderType;
 
 /** Board columns; each active column shows only the items currently in its stage. */
 type BoardColumn = "new" | "preparing" | "ready" | "completed" | "cancelled";
@@ -712,16 +713,16 @@ function KitchenDashboardPage() {
             <div className="flex items-center gap-1 bg-neutral-900 p-0.5 rounded-lg border border-neutral-800 text-[11px]">
               {(
                 [
-                  { id: "All", label: "All Types" },
+                  { id: "All" as const, label: "All Types" },
                   ...ORDER_TYPE_VALUES.map((v) => ({
-                    id: v.toLowerCase(),
-                    label: v === "DINE_IN" ? "Dine‑in" : v.charAt(0) + v.slice(1).toLowerCase(),
+                    id: v,
+                    label: getOrderTypeDetails(v).label,
                   })),
-                ] as const
+                ]
               ).map((type) => (
                 <button
                   key={type.id}
-                  onClick={() => setOrderTypeFilter(type.id as OrderTypeFilter)}
+                  onClick={() => setOrderTypeFilter(type.id)}
                   className={`px-2 py-1 rounded-md transition-colors ${
                     orderTypeFilter === type.id
                       ? "bg-neutral-800 text-neutral-100 font-medium"
