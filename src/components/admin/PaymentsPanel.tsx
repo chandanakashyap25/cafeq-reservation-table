@@ -412,7 +412,7 @@ export function PaymentsPanel({ defaultIdentifier }: { defaultIdentifier?: strin
                         </Badge>
                         {o.payment_status === "pending_verification" && (
                           <Badge variant="outline" className="text-[10px] bg-amber-500/15 text-amber-300 border-amber-500/40">
-                            <QrCode className="size-3 mr-1" /> UPI QR · Pending verification
+                            <QrCode className="size-3 mr-1" /> UPI · Paid (awaiting verification)
                           </Badge>
                         )}
                         {o.payment_method === "upi_prepay" && o.payment_status === "failed" && (
@@ -434,10 +434,10 @@ export function PaymentsPanel({ defaultIdentifier }: { defaultIdentifier?: strin
                         <div className="mt-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-[11px] text-amber-200">
                           <p className="font-mono">
                             Amount <strong>{formatPaise(o.balance_due_paise > 0 ? o.balance_due_paise : o.total_amount_paise)}</strong>
-                            {" "}· Reservation <strong>#{o.code}</strong> · UTR <strong>{o.payment_reference || "—"}</strong>
+                            {" "}· Order <strong>#{o.code}</strong> · Ref ID <strong>{o.payment_reference || "Not provided"}</strong>
                           </p>
                           <p className="text-amber-300/80 mt-0.5">
-                            Check this UTR and amount in your UPI app, then Confirm (marks it PAID) or Reject.
+                            Check this payment in your UPI app, then click &ldquo;Mark payment verified&rdquo; or Reject.
                           </p>
                         </div>
                       )}
@@ -449,11 +449,11 @@ export function PaymentsPanel({ defaultIdentifier }: { defaultIdentifier?: strin
                         <>
                           <Button size="sm" disabled={busy} className="h-8 text-[11px] bg-emerald-700 hover:bg-emerald-600 text-white"
                             onClick={() => {
-                              if (window.confirm(`Confirm the UPI payment for #${o.code} (UTR ${o.payment_reference || "—"})? It will be marked PAID.`)) {
-                                act(o.code, "upi_confirm", {}, `UPI payment confirmed — #${o.code} is PAID`);
+                              if (window.confirm(`Mark UPI payment for #${o.code} (Ref: ${o.payment_reference || "Not provided"}) as verified?`)) {
+                                act(o.code, "upi_confirm", {}, `UPI payment for #${o.code} marked verified`);
                               }
                             }}>
-                            <CheckCircle2 className="size-3.5 mr-1" /> Confirm
+                            <CheckCircle2 className="size-3.5 mr-1" /> Mark payment verified
                           </Button>
                           <Button size="sm" disabled={busy} variant="outline" className="h-8 text-[11px] border-rose-700 text-rose-300 bg-transparent"
                             onClick={() => {

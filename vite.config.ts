@@ -19,7 +19,7 @@ export default defineConfig({
   // An empty object, so no server environment value can reach the bundle.
   define: { "process.env": {} },
   // VITE_* plus public UPI, post-order WiFi, and WhatsApp values reach the browser
-  envPrefix: ["VITE_", "CAFE_UPI_ID", "CAFE_PAYEE_NAME", "WIFI_SSID", "WIFI_PASSWORD", "CAFE_WHATSAPP_NUMBER"],
+  envPrefix: ["VITE_", "CAFE_UPI_ID", "CAFE_UPI_NAME", "CAFE_PAYEE_NAME", "WIFI_SSID", "WIFI_PASSWORD", "CAFE_WHATSAPP_NUMBER"],
   server: {
     port: 3000,
     host: true,

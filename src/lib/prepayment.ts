@@ -228,9 +228,10 @@ export function reportPaymentFailed(code: string, phone: string, reason: string)
 }
 
 /** Pending / Paid / Failed, as shown in Admin. */
-export function paymentStatusLabel(paymentState?: string | null, paymentStatus?: string | null): "Paid" | "Failed" | "Refunded" | "Pending" {
+export function paymentStatusLabel(paymentState?: string | null, paymentStatus?: string | null): "Verified" | "Paid (awaiting verification)" | "Failed" | "Refunded" | "Pending" {
   if (paymentState === "REFUNDED" || paymentState === "PARTIALLY_REFUNDED" || paymentStatus === "refunded") return "Refunded";
-  if (paymentState === "PAID" || paymentStatus === "paid") return "Paid";
+  if (paymentState === "PAID" || paymentStatus === "paid" || paymentStatus === "verified") return "Verified";
+  if (paymentStatus === "pending_verification") return "Paid (awaiting verification)";
   if (paymentStatus === "failed") return "Failed";
   return "Pending";
 }

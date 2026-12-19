@@ -716,21 +716,22 @@ function ReservePage() {
       toast.error("Please choose a payment method.");
       return;
     }
-    const payingOnlineNow = isOnlinePaymentMethod(method);
-    if (payingOnlineNow && !getPublicClient()) {
-      // Online payments need the database + /api functions (deployed site or `vercel dev`).
-      // Don't dead-end the customer: offer the UPI QR and Pay at cafe right here.
-      console.error("[payments] Supabase is not configured (VITE_SUPABASE_URL); online payments are disabled.");
+    const onlineGatewayConfigured = Boolean(getPublicClient());
+    const directUpiFallback = method === "upi_prepay" && !viaQr && !onlineGatewayConfigured;
+    const effectiveViaQr = viaQr || directUpiFallback;
+    const payingOnlineNow = isOnlinePaymentMethod(method) && !effectiveViaQr;
+    if (payingOnlineNow && !onlineGatewayConfigured) {
+      // Online card/netbanking requires the gateway; offer direct UPI or Pay at cafe without a dead end.
       setPaymentOption("upi");
       setShowUpiQr(true);
-      toast.error("Online payment isn't set up on this site yet. Scan the UPI QR, or choose Pay at cafe.");
+      toast.info("Pay directly using UPI below, or choose Pay at cafe (cash/card).");
       return;
     }
 
     if (submitting) return;
     setSubmitting(true);
     const bookingCode = draftCode;
-    const initialPaymentStatus = viaQr ? "pending_verification" : payingOnlineNow ? "pending_online" : "pending_cash";
+    const initialPaymentStatus = effectiveViaQr ? "pending_verification" : payingOnlineNow ? "pending_online" : "pending_cash";
     const checkoutMethod: CheckoutMethod = PAYMENT_OPTIONS[paymentOption].checkoutMethod ?? "razorpay";
 
     try {
@@ -771,7 +772,7 @@ function ReservePage() {
           total: totalWithDeposit,
           paymentMethod: method,
           paymentStatus: initialPaymentStatus,
-          paymentReference: viaQr && qrUtr ? qrUtr : undefined,
+          paymentReference: effectiveViaQr && qrUtr ? qrUtr : undefined,
           userId: user?.id || null,
           status: "pending",
           kitchenStatus: "new" as const,
@@ -781,7 +782,7 @@ function ReservePage() {
       // Pre-order parked by the database until paid
       if ("requiresPayment" in created && created.requiresPayment) {
         setCode(bookingCode);
-        if (viaQr) {
+        if (effectiveViaQr) {
           // Paid by UPI QR: the server marks it "Pending verification" and releases the hold
           setSubmitting(false);
           try {
@@ -851,9 +852,9 @@ function ReservePage() {
       }
 
       setCode(bookingCode);
-      if (viaQr) {
+      if (effectiveViaQr) {
         setQrClaim("submitted");
-        toast.success("Order placed — your UPI payment is pending verification by our staff.");
+        toast.success("Order placed! Your UPI payment is awaiting verification by our staff.");
         return;
       }
       const successMsg =
@@ -1267,7 +1268,7 @@ function ReservePage() {
                 <h3 className="text-lg font-semibold text-foreground mt-0.5">Paid by UPI QR</h3>
               </div>
               <Badge variant="secondary" className="bg-amber-500/10 text-amber-700 text-xs shrink-0">
-                ⏳ Pending verification
+                ⏳ Paid (awaiting verification)
               </Badge>
             </div>
             <p className="text-xs text-muted-foreground leading-relaxed">
@@ -2657,30 +2658,20 @@ function ReservePage() {
                         </span>
                       </label>
 
-                      {/* UPI QR backup, under the UPI option */}
+                      {/* Direct UPI intent buttons & dynamic QR, shown immediately when UPI is selected */}
                       {id === "upi" && selected && (
                         <div className="mt-2 space-y-2">
-                          <button
-                            type="button"
-                            onClick={() => setShowUpiQr((v) => !v)}
-                            aria-expanded={showUpiQr}
-                            className="text-[11px] font-medium text-accent hover:underline underline-offset-2"
-                          >
-                            {showUpiQr ? "Hide QR" : "Having trouble? Scan QR"}
-                          </button>
-                          {showUpiQr && (
-                            <UpiQrBackup
-                              compact
-                              amount={totalWithDeposit}
-                              reference={draftCode}
-                              parcelCharge={packagingCharge}
-                              busy={submitting}
-                              onPaid={(utr) => {
-                                qrSubmitRef.current = utr;
-                                formRef.current?.requestSubmit();
-                              }}
-                            />
-                          )}
+                          <UpiQrBackup
+                            compact
+                            amount={totalWithDeposit}
+                            reference={draftCode}
+                            parcelCharge={packagingCharge}
+                            busy={submitting}
+                            onPaid={(utr) => {
+                              qrSubmitRef.current = utr;
+                              formRef.current?.requestSubmit();
+                            }}
+                          />
                         </div>
                       )}
                     </div>
