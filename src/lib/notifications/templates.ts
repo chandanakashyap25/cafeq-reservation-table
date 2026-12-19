@@ -3,6 +3,7 @@
  * Supports all 6 lifecycle events with professional cafe branding.
  */
 
+import { CAFE_WIFI } from "@/config/wifi";
 import type { NotificationEvent, NotificationChannel, NotificationContext, RenderedMessage } from "./types";
 
 export function renderNotificationTemplate(
@@ -19,7 +20,7 @@ export function renderNotificationTemplate(
       if (channel === "email") {
         return {
           subject: `Reservation Confirmed at CafeQ — Ref: ${bookingRef}`,
-          text: `Hi ${firstName},\n\nYour reservation at CafeQ has been confirmed!\nDate: ${ctx.date} at ${ctx.time}\nTable: ${ctx.tableType} (${ctx.partySize} guests)\nBooking Code: ${bookingRef}\nLocation: ${cafeAddress}\n\nWe look forward to welcoming you!`,
+          text: `Hi ${firstName},\n\nYour reservation at CafeQ has been confirmed!\nDate: ${ctx.date} at ${ctx.time}\nTable: ${ctx.tableType} (${ctx.partySize} guests)\nBooking Code: ${bookingRef}\nLocation: ${cafeAddress}\n\nConnect to CafeQ WiFi:\nWiFi Name: ${CAFE_WIFI.ssid}\nPassword: ${CAFE_WIFI.password}\n\nWe look forward to welcoming you!`,
           html: `
             <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; color: #18181b; padding: 24px;">
               <div style="background-color: #18181b; padding: 20px; border-radius: 12px 12px 0 0; color: #ffffff;">
@@ -37,6 +38,11 @@ export function renderNotificationTemplate(
                   ${ctx.itemsSummary ? `<p style="margin: 4px 0;">🍴 <strong>Pre-ordered items:</strong> ${ctx.itemsSummary}</p>` : ""}
                   ${ctx.totalAmount ? `<p style="margin: 4px 0;">💰 <strong>Total Amount:</strong> ₹${ctx.totalAmount}</p>` : ""}
                 </div>
+                <div style="background: #fff7ed; border: 1px solid #fed7aa; padding: 14px 16px; border-radius: 8px; margin: 16px 0; font-size: 14px;">
+                  <p style="margin: 0 0 6px 0; font-weight: bold; color: #9a3412;">📶 Connect to CafeQ WiFi</p>
+                  <p style="margin: 2px 0;"><strong>WiFi Name:</strong> ${CAFE_WIFI.ssid}</p>
+                  <p style="margin: 2px 0;"><strong>Password:</strong> <span style="font-family: monospace;">${CAFE_WIFI.password}</span></p>
+                </div>
                 <p style="font-size: 13px; color: #71717a;">📍 <strong>Address:</strong> ${cafeAddress}</p>
                 <p style="font-size: 13px; color: #71717a;">See you soon! — The CafeQ Team</p>
               </div>
@@ -53,6 +59,7 @@ export function renderNotificationTemplate(
         (ctx.itemsSummary ? `🍴 Pre-ordered: ${ctx.itemsSummary}\n` : "") +
         (ctx.totalAmount ? `💰 Total: ₹${ctx.totalAmount}\n` : "") +
         `🔖 Ref: ${bookingRef}\n` +
+        `📶 WiFi: ${CAFE_WIFI.ssid} | Password: ${CAFE_WIFI.password}\n` +
         `📍 ${cafeAddress}\nSee you soon! — CAFEQ`;
 
       return { text };
@@ -162,7 +169,7 @@ export function renderNotificationTemplate(
       if (channel === "email") {
         return {
           subject: `Payment Successful & Digital Receipt — CafeQ (${bookingRef})`,
-          text: `Hi ${firstName},\n\nThank you for your payment of ₹${ctx.totalAmount} for Booking ${bookingRef}.\nReceipt No: ${ctx.receiptNumber || "N/A"}\nPayment ID: ${ctx.paymentId || "N/A"}\n\nYour digital PDF receipt is attached to this email.`,
+          text: `Hi ${firstName},\n\nThank you for your payment of ₹${ctx.totalAmount} for Booking ${bookingRef}.\nReceipt No: ${ctx.receiptNumber || "N/A"}\nPayment ID: ${ctx.paymentId || "N/A"}\n\nConnect to CafeQ WiFi:\nWiFi Name: ${CAFE_WIFI.ssid}\nPassword: ${CAFE_WIFI.password}\n\nYour digital PDF receipt is attached to this email.`,
           html: `
             <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 24px;">
               <div style="background: #18181b; padding: 20px; border-radius: 12px 12px 0 0; color: #ffffff;">
@@ -179,6 +186,11 @@ export function renderNotificationTemplate(
                   <p style="margin: 4px 0;">🧾 <strong>Receipt No:</strong> ${ctx.receiptNumber || "CQ-RCP-" + bookingRef}</p>
                   <p style="margin: 4px 0;">💳 <strong>Payment ID:</strong> ${ctx.paymentId || "Prepaid Verified"}</p>
                 </div>
+                <div style="background: #fff7ed; border: 1px solid #fed7aa; padding: 14px 16px; border-radius: 8px; margin: 16px 0; font-size: 14px;">
+                  <p style="margin: 0 0 6px 0; font-weight: bold; color: #9a3412;">📶 Connect to CafeQ WiFi</p>
+                  <p style="margin: 2px 0;"><strong>WiFi Name:</strong> ${CAFE_WIFI.ssid}</p>
+                  <p style="margin: 2px 0;"><strong>Password:</strong> <span style="font-family: monospace;">${CAFE_WIFI.password}</span></p>
+                </div>
                 <p style="font-size: 13px; color: #0284c7; background: #f0f9ff; padding: 10px; border-radius: 6px;">
                   📄 <strong>Your digital PDF tax receipt is attached to this email.</strong> You can also download it anytime from the guest portal.
                 </p>
@@ -193,6 +205,7 @@ export function renderNotificationTemplate(
         `Hi ${firstName}! ✅ Payment of ₹${ctx.totalAmount} for CAFEQ booking ${bookingRef} received successfully.\n` +
         `🧾 Receipt: ${ctx.receiptNumber || "Logged"}\n` +
         `💳 Txn ID: ${ctx.paymentId || "Online"}\n` +
+        `📶 WiFi: ${CAFE_WIFI.ssid} | Password: ${CAFE_WIFI.password}\n` +
         (ctx.customerEmail ? `A digital PDF receipt has been sent to ${ctx.customerEmail}.\n` : "") +
         `Thank you! — CAFEQ`;
 

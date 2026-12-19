@@ -800,10 +800,11 @@ function HistoryPage() {
                   </div>
                 )}
 
-                {/* Cafe WiFi for the customer's own dine-in reservations from today on (the server enforces the exact window) */}
-                {user && typeDetails.type === "DINE_IN" && (isUpcoming || b.date >= new Date().toISOString().slice(0, 10)) && !["cancelled", "no_show", "expired"].includes(b.status) && (
-                  <WifiCard code={b.code} refreshKey={b.status} className="mt-5" />
-                )}
+                {/* Cafe WiFi for active orders (hidden for cancelled orders or failed/expired payments) */}
+                {!["cancelled", "canceled", "no_show", "expired", "failed"].includes((b.status || "").toLowerCase()) &&
+                  !["failed", "expired", "cancelled", "canceled"].includes((b.paymentStatus || "").toLowerCase()) && (
+                    <WifiCard code={b.code} status={b.status} paymentStatus={b.paymentStatus} className="mt-5" />
+                  )}
 
                 {/* Footer notes & total */}
                 <div className="mt-5 pt-3 border-t border-border/60 flex flex-wrap items-center justify-between gap-3 text-xs">

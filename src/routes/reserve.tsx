@@ -1315,8 +1315,10 @@ function ReservePage() {
           </div>
         )}
 
-        {/* Cafe WiFi: the server only reveals it for a confirmed (and paid) booking at the reservation time */}
-        {orderType === "DINE_IN" && isAuthenticated && <WifiCard code={code} refreshKey={preorderPay?.status} className="mt-6" />}
+        {/* Cafe WiFi: shown only after the order is successfully placed (never for failed/expired payments) */}
+        {code && (!preorderPay || preorderPay.status === "paid" || qrClaim === "submitted") && (
+          <WifiCard code={code} refreshKey={preorderPay?.status} status="confirmed" className="mt-6" />
+        )}
 
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Button variant="outline" asChild>
