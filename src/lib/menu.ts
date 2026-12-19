@@ -50,6 +50,25 @@ function getStorage() {
 }
 
 /**
+ * Prefer the current seed image path when a cached/DB path is just an older
+ * file extension (e.g. stale `.webp` after switching an item to `.jpg`).
+ */
+function resolveMenuImage(candidate: unknown, fallback?: string): string | undefined {
+  if (typeof candidate !== "string" || candidate.trim() === "") {
+    return fallback;
+  }
+  const trimmed = candidate.trim();
+  if (fallback) {
+    const candidateStem = trimmed.replace(/\.(webp|jpg|jpeg|png)$/i, "");
+    const fallbackStem = fallback.replace(/\.(webp|jpg|jpeg|png)$/i, "");
+    if (candidateStem === fallbackStem && trimmed !== fallback) {
+      return fallback;
+    }
+  }
+  return trimmed;
+}
+
+/**
  * Get current menu items, merging seed menu with any admin price/stock edits
  * and out-of-stock items.
  */
@@ -87,7 +106,7 @@ export function getStoredMenu(): MenuItem[] {
             ? saved.isAvailable
             : (baseItem.isAvailable ?? true),
           tag: saved.tag !== undefined ? saved.tag : baseItem.tag,
-          image: saved.image !== undefined && saved.image !== "" ? saved.image : baseItem.image,
+          image: resolveMenuImage(saved.image, baseItem.image),
         };
       }
 
@@ -286,10 +305,7 @@ export async function syncMenuFromSupabase(): Promise<MenuItem[]> {
             dbRow.is_available !== undefined && dbRow.is_available !== null
               ? Boolean(dbRow.is_available)
               : item.isAvailable,
-          image:
-            typeof dbRow.image_url === "string" && dbRow.image_url.trim() !== ""
-              ? dbRow.image_url
-              : item.image,
+          image: resolveMenuImage(dbRow.image_url, item.image),
         };
       }
       return item;

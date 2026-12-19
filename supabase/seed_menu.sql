@@ -1,4 +1,4 @@
-﻿-- Idempotent Menu Items Seed
+-- Idempotent Menu Items Seed
 -- Generated on 2026-10-16T04:22:17.841Z
 
 -- Ensure columns exist in menu_items
