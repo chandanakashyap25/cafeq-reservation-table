@@ -4,6 +4,7 @@
  */
 
 import { CAFE_WIFI } from "@/config/wifi";
+import { CAFE_WHATSAPP_DISPLAY, CAFE_WHATSAPP_URL } from "@/config/whatsapp";
 import type { NotificationEvent, NotificationChannel, NotificationContext, RenderedMessage } from "./types";
 
 export function renderNotificationTemplate(
@@ -20,7 +21,7 @@ export function renderNotificationTemplate(
       if (channel === "email") {
         return {
           subject: `Reservation Confirmed at CafeQ — Ref: ${bookingRef}`,
-          text: `Hi ${firstName},\n\nYour reservation at CafeQ has been confirmed!\nDate: ${ctx.date} at ${ctx.time}\nTable: ${ctx.tableType} (${ctx.partySize} guests)\nBooking Code: ${bookingRef}\nLocation: ${cafeAddress}\n\nConnect to CafeQ WiFi:\nWiFi Name: ${CAFE_WIFI.ssid}\nPassword: ${CAFE_WIFI.password}\n\nWe look forward to welcoming you!`,
+          text: `Hi ${firstName},\n\nYour reservation at CafeQ has been confirmed!\nDate: ${ctx.date} at ${ctx.time}\nTable: ${ctx.tableType} (${ctx.partySize} guests)\nBooking Code: ${bookingRef}\nLocation: ${cafeAddress}\n\nConnect to CafeQ WiFi:\nWiFi Name: ${CAFE_WIFI.ssid}\nPassword: ${CAFE_WIFI.password}\n\nWhatsApp us: ${CAFE_WHATSAPP_DISPLAY} (${CAFE_WHATSAPP_URL})\n\nWe look forward to welcoming you!`,
           html: `
             <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; color: #18181b; padding: 24px;">
               <div style="background-color: #18181b; padding: 20px; border-radius: 12px 12px 0 0; color: #ffffff;">
@@ -44,6 +45,7 @@ export function renderNotificationTemplate(
                   <p style="margin: 2px 0;"><strong>Password:</strong> <span style="font-family: monospace;">${CAFE_WIFI.password}</span></p>
                 </div>
                 <p style="font-size: 13px; color: #71717a;">📍 <strong>Address:</strong> ${cafeAddress}</p>
+                <p style="font-size: 13px; color: #71717a;">💬 <a href="${CAFE_WHATSAPP_URL}" style="color: #16a34a; font-weight: 600; text-decoration: none;">WhatsApp us: ${CAFE_WHATSAPP_DISPLAY}</a></p>
                 <p style="font-size: 13px; color: #71717a;">See you soon! — The CafeQ Team</p>
               </div>
             </div>
@@ -169,7 +171,7 @@ export function renderNotificationTemplate(
       if (channel === "email") {
         return {
           subject: `Payment Successful & Digital Receipt — CafeQ (${bookingRef})`,
-          text: `Hi ${firstName},\n\nThank you for your payment of ₹${ctx.totalAmount} for Booking ${bookingRef}.\nReceipt No: ${ctx.receiptNumber || "N/A"}\nPayment ID: ${ctx.paymentId || "N/A"}\n\nConnect to CafeQ WiFi:\nWiFi Name: ${CAFE_WIFI.ssid}\nPassword: ${CAFE_WIFI.password}\n\nYour digital PDF receipt is attached to this email.`,
+          text: `Hi ${firstName},\n\nThank you for your payment of ₹${ctx.totalAmount} for Booking ${bookingRef}.\nReceipt No: ${ctx.receiptNumber || "N/A"}\nPayment ID: ${ctx.paymentId || "N/A"}\n\nConnect to CafeQ WiFi:\nWiFi Name: ${CAFE_WIFI.ssid}\nPassword: ${CAFE_WIFI.password}\n\nWhatsApp us: ${CAFE_WHATSAPP_DISPLAY} (${CAFE_WHATSAPP_URL})\n\nYour digital PDF receipt is attached to this email.`,
           html: `
             <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 24px;">
               <div style="background: #18181b; padding: 20px; border-radius: 12px 12px 0 0; color: #ffffff;">
@@ -194,6 +196,7 @@ export function renderNotificationTemplate(
                 <p style="font-size: 13px; color: #0284c7; background: #f0f9ff; padding: 10px; border-radius: 6px;">
                   📄 <strong>Your digital PDF tax receipt is attached to this email.</strong> You can also download it anytime from the guest portal.
                 </p>
+                <p style="font-size: 13px; color: #71717a;">💬 <a href="${CAFE_WHATSAPP_URL}" style="color: #16a34a; font-weight: 600; text-decoration: none;">WhatsApp us: ${CAFE_WHATSAPP_DISPLAY}</a></p>
                 <p style="font-size: 13px; color: #71717a; margin-top: 20px;">Thank you for dining with CafeQ!</p>
               </div>
             </div>

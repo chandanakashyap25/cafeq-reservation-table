@@ -25,6 +25,7 @@ import {
 import { toast } from "sonner";
 import { useAuth } from "@/context/AuthContext";
 import { WifiCard } from "@/components/WifiCard";
+import { WhatsAppBookingButton } from "@/components/WhatsAppBookingButton";
 import { getUserBookings, cancelBooking, withKitchenState, type BookingInput } from "@/lib/bookings.functions";
 import {
   formatItemProgress,
@@ -800,10 +801,23 @@ function HistoryPage() {
                   </div>
                 )}
 
-                {/* Cafe WiFi for active orders (hidden for cancelled orders or failed/expired payments) */}
+                {/* Cafe WiFi & WhatsApp confirmation for active orders (hidden for cancelled orders or failed/expired payments) */}
                 {!["cancelled", "canceled", "no_show", "expired", "failed"].includes((b.status || "").toLowerCase()) &&
                   !["failed", "expired", "cancelled", "canceled"].includes((b.paymentStatus || "").toLowerCase()) && (
-                    <WifiCard code={b.code} status={b.status} paymentStatus={b.paymentStatus} className="mt-5" />
+                    <>
+                      <WifiCard code={b.code} status={b.status} paymentStatus={b.paymentStatus} className="mt-5" />
+                      <div className="mt-3">
+                        <WhatsAppBookingButton
+                          id={b.code}
+                          name={b.name}
+                          date={b.date}
+                          time={b.time}
+                          guests={b.party}
+                          status={b.status}
+                          paymentStatus={b.paymentStatus}
+                        />
+                      </div>
+                    </>
                   )}
 
                 {/* Footer notes & total */}

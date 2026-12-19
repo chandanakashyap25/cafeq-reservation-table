@@ -1,7 +1,8 @@
-import { Clock, MapPin, Navigation, Phone } from "lucide-react";
+import { Clock, MapPin, MessageCircle, Navigation, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CafeMap } from "@/components/CafeMap";
 import { CAFE_DIRECTIONS_URL, CAFE_HOURS, CAFE_LOCATION, CAFE_PHONE_HREF } from "@/config/cafe-location";
+import { CAFE_WHATSAPP_DISPLAY, CAFE_WHATSAPP_URL } from "@/config/whatsapp";
 
 /** "Find Us" card on the Reserve page: map, address, opening hours and directions. */
 export function FindUsCard() {
@@ -19,6 +20,15 @@ export function FindUsCard() {
         <a href={CAFE_PHONE_HREF} className="mt-1.5 flex items-center gap-2 text-sm text-muted-foreground hover:text-accent">
           <Phone className="size-4 shrink-0 text-accent" aria-hidden="true" />
           {CAFE_LOCATION.phone}
+        </a>
+        <a
+          href={CAFE_WHATSAPP_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-1.5 flex items-center gap-2 text-sm text-[#16a34a] hover:text-[#15803d] font-medium"
+        >
+          <MessageCircle className="size-4 shrink-0" aria-hidden="true" />
+          WhatsApp us: {CAFE_WHATSAPP_DISPLAY}
         </a>
       </div>
 

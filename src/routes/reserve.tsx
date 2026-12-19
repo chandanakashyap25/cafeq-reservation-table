@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState, useEffect, useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { WifiCard } from "@/components/WifiCard";
+import { WhatsAppBookingButton } from "@/components/WhatsAppBookingButton";
 import { UpiQrBackup } from "@/components/UpiQrBackup";
 import { FindUsCard } from "@/components/FindUsCard";
 import { computeOrderTaxes, PARCEL_CHARGE, TAX_RATES } from "@/config/charges";
@@ -1315,9 +1316,21 @@ function ReservePage() {
           </div>
         )}
 
-        {/* Cafe WiFi: shown only after the order is successfully placed (never for failed/expired payments) */}
+        {/* Cafe WiFi & WhatsApp confirmation: shown only after the order is successfully placed (never for failed/expired payments) */}
         {code && (!preorderPay || preorderPay.status === "paid" || qrClaim === "submitted") && (
-          <WifiCard code={code} refreshKey={preorderPay?.status} status="confirmed" className="mt-6" />
+          <>
+            <WifiCard code={code} refreshKey={preorderPay?.status} status="confirmed" className="mt-6" />
+            <div className="mt-5 flex justify-center">
+              <WhatsAppBookingButton
+                id={code}
+                name={name}
+                date={date}
+                time={time}
+                guests={party}
+                status="confirmed"
+              />
+            </div>
+          </>
         )}
 
         <div className="mt-8 flex flex-wrap justify-center gap-3">
