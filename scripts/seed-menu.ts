@@ -118,7 +118,7 @@ const MENU_DATA: RawMenuItem[] = [
     description: "Chilled fresh milk and espresso poured over clear artisan ice blocks.",
     isVeg: true,
     prepTimeMinutes: 3,
-    photoId: "photo-1517256064527-09c73fc73e38",
+    photoId: "photo-1461023058943-07fcbe16d735",
   },
   {
     name: "Iced Tea (Lemon/Peach)",
@@ -176,7 +176,7 @@ const MENU_DATA: RawMenuItem[] = [
     isVeg: true,
     tag: "Signature",
     prepTimeMinutes: 2,
-    photoId: "photo-1517701550927-30cf4ba1dba5",
+    photoId: "photo-1495474472287-4d71bcdd2085",
   },
 
   // ─── Mocktails ───
@@ -413,7 +413,7 @@ const MENU_DATA: RawMenuItem[] = [
     description: "Gooey mozzarella cheese and sweet golden American corn kernels stuffed in tender dumplings.",
     isVeg: true,
     prepTimeMinutes: 10,
-    photoId: "photo-1625220194771-7ebdea0b70b9",
+    photoId: "photo-1534422298391-e4f8c172dddb",
   },
   {
     name: "Schezwan Chicken Momos",
@@ -690,7 +690,7 @@ const MENU_DATA: RawMenuItem[] = [
     isVeg: true,
     tag: "Popular",
     prepTimeMinutes: 4,
-    photoId: "photo-1572442388796-11668a67e53d",
+    photoId: "photo-1534778101976-62847782c213",
   },
   {
     name: "Artisan Vanilla Bean Latte",
@@ -700,7 +700,7 @@ const MENU_DATA: RawMenuItem[] = [
     isVeg: true,
     tag: "Signature",
     prepTimeMinutes: 5,
-    photoId: "photo-1561882468-9110e03e0f78",
+    photoId: "photo-1570968915860-54d5c301fa9f",
   },
   {
     name: "Ember Flat White",
@@ -727,7 +727,7 @@ const MENU_DATA: RawMenuItem[] = [
     description: "Slow steeped micro-lot poured over a single clear ice block.",
     isVeg: true,
     prepTimeMinutes: 2,
-    photoId: "photo-1517701550927-30cf4ba1dba5",
+    photoId: "photo-1517701604599-bb29b565090c",
   },
   {
     name: "Ceremonial Matcha Tonic",
@@ -755,7 +755,7 @@ const MENU_DATA: RawMenuItem[] = [
     isVeg: true,
     tag: "Chef's Special",
     prepTimeMinutes: 6,
-    localAsset: "brownie.jpg",
+    photoId: "photo-1564355808539-22fda35bed7e",
   },
   {
     name: "Golden Butter Croissant",
@@ -784,7 +784,7 @@ const MENU_DATA: RawMenuItem[] = [
     isVeg: true,
     tag: "Wood-fired",
     prepTimeMinutes: 16,
-    localAsset: "pizza.jpg",
+    photoId: "photo-1574071318508-1cdbab80d002",
   },
   {
     name: "Gourmet Brioche Cafe Burger",
@@ -803,7 +803,7 @@ const MENU_DATA: RawMenuItem[] = [
     description: "Triple-decker sourdough with herb grilled fillings, avocado, heirloom tomato, aioli.",
     isVeg: true,
     prepTimeMinutes: 10,
-    localAsset: "sandwich.jpg",
+    photoId: "photo-1528736235302-52922df5c122",
   },
   {
     name: "Avocado & Dukkah Sourdough Toast",

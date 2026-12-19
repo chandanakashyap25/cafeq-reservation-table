@@ -87,6 +87,7 @@ export function getStoredMenu(): MenuItem[] {
             ? saved.isAvailable
             : (baseItem.isAvailable ?? true),
           tag: saved.tag !== undefined ? saved.tag : baseItem.tag,
+          image: saved.image !== undefined && saved.image !== "" ? saved.image : baseItem.image,
         };
       }
 
@@ -194,6 +195,9 @@ export function updateMenuItem(id: string, updates: Partial<MenuItem>): boolean 
       if (updates.price !== undefined) {
         dbUpdates.price = updates.price;
       }
+      if (updates.image !== undefined) {
+        dbUpdates.image_url = updates.image;
+      }
 
       supabase
         .from("menu_items")
@@ -237,6 +241,9 @@ export async function updateMenuItemAsync(id: string, updates: Partial<MenuItem>
       if (updates.price !== undefined) {
         dbUpdates.price = updates.price;
       }
+      if (updates.image !== undefined) {
+        dbUpdates.image_url = updates.image;
+      }
 
       const { error } = await supabase
         .from("menu_items")
@@ -279,6 +286,10 @@ export async function syncMenuFromSupabase(): Promise<MenuItem[]> {
             dbRow.is_available !== undefined && dbRow.is_available !== null
               ? Boolean(dbRow.is_available)
               : item.isAvailable,
+          image:
+            typeof dbRow.image_url === "string" && dbRow.image_url.trim() !== ""
+              ? dbRow.image_url
+              : item.image,
         };
       }
       return item;

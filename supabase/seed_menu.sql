@@ -1,4 +1,4 @@
--- Idempotent Menu Items Seed
+﻿-- Idempotent Menu Items Seed
 -- Generated on 2026-10-16T04:22:17.841Z
 
 -- Ensure columns exist in menu_items
@@ -312,7 +312,7 @@ ON CONFLICT (name) DO UPDATE SET
   updated_at = NOW();
 
 INSERT INTO menu_items (name, category, price, description, is_veg, is_alcoholic, is_available, image_url, tag, prep_time_minutes, updated_at)
-VALUES ('Pina Colada (Virgin)', 'Mocktails', 179, 'Lush tropical coconut cream blended with ripe pineapple juice and crushed ice.', true, false, true, '/uploads/menu/pina-colada-virgin.webp', NULL, 5, NOW())
+VALUES ('Pina Colada (Virgin)', 'Mocktails', 179, 'Lush tropical coconut cream blended with ripe pineapple juice and crushed ice.', true, false, true, '/uploads/menu/pina-colada-virgin.jpg', NULL, 5, NOW())
 ON CONFLICT (name) DO UPDATE SET
   category = EXCLUDED.category,
   price = EXCLUDED.price,
@@ -340,7 +340,7 @@ ON CONFLICT (name) DO UPDATE SET
   updated_at = NOW();
 
 INSERT INTO menu_items (name, category, price, description, is_veg, is_alcoholic, is_available, image_url, tag, prep_time_minutes, updated_at)
-VALUES ('Green Apple Spritzer', 'Mocktails', 149, 'Crisp Granny Smith apple nectar, crushed mint leaves, and effervescent sparkling soda.', true, false, true, '/uploads/menu/green-apple-spritzer.webp', NULL, 4, NOW())
+VALUES ('Green Apple Spritzer', 'Mocktails', 149, 'Crisp Granny Smith apple nectar, crushed mint leaves, and effervescent sparkling soda.', true, false, true, '/uploads/menu/green-apple-spritzer.jpg', NULL, 4, NOW())
 ON CONFLICT (name) DO UPDATE SET
   category = EXCLUDED.category,
   price = EXCLUDED.price,
@@ -354,7 +354,7 @@ ON CONFLICT (name) DO UPDATE SET
   updated_at = NOW();
 
 INSERT INTO menu_items (name, category, price, description, is_veg, is_alcoholic, is_available, image_url, tag, prep_time_minutes, updated_at)
-VALUES ('Classic Mojito', 'Cocktails (18+)', 349, 'Premium white rum, muddled garden mint, fresh lime, raw sugar, and sparkling soda.', true, true, true, '/uploads/menu/classic-mojito.webp', '18+ Only', 5, NOW())
+VALUES ('Classic Mojito', 'Cocktails (18+)', 349, 'Premium white rum, muddled garden mint, fresh lime, raw sugar, and sparkling soda.', true, true, true, '/uploads/menu/classic-mojito.jpg', '18+ Only', 5, NOW())
 ON CONFLICT (name) DO UPDATE SET
   category = EXCLUDED.category,
   price = EXCLUDED.price,
@@ -382,7 +382,7 @@ ON CONFLICT (name) DO UPDATE SET
   updated_at = NOW();
 
 INSERT INTO menu_items (name, category, price, description, is_veg, is_alcoholic, is_available, image_url, tag, prep_time_minutes, updated_at)
-VALUES ('Long Island Iced Tea', 'Cocktails (18+)', 449, 'Potent blend of vodka, rum, tequila, gin, triple sec, sour mix, and splash of cola.', true, true, true, '/uploads/menu/long-island-iced-tea.webp', '18+ High Proof', 5, NOW())
+VALUES ('Long Island Iced Tea', 'Cocktails (18+)', 449, 'Potent blend of vodka, rum, tequila, gin, triple sec, sour mix, and splash of cola.', true, true, true, '/uploads/menu/long-island-iced-tea.jpg', '18+ High Proof', 5, NOW())
 ON CONFLICT (name) DO UPDATE SET
   category = EXCLUDED.category,
   price = EXCLUDED.price,
@@ -396,7 +396,7 @@ ON CONFLICT (name) DO UPDATE SET
   updated_at = NOW();
 
 INSERT INTO menu_items (name, category, price, description, is_veg, is_alcoholic, is_available, image_url, tag, prep_time_minutes, updated_at)
-VALUES ('Cosmopolitan', 'Cocktails (18+)', 399, 'Citron vodka, orange liqueur, cranberry nectar, and fresh lime shaken ice-cold.', true, true, true, '/uploads/menu/cosmopolitan.webp', '18+ Only', 5, NOW())
+VALUES ('Cosmopolitan', 'Cocktails (18+)', 399, 'Citron vodka, orange liqueur, cranberry nectar, and fresh lime shaken ice-cold.', true, true, true, '/uploads/menu/cosmopolitan.jpg', '18+ Only', 5, NOW())
 ON CONFLICT (name) DO UPDATE SET
   category = EXCLUDED.category,
   price = EXCLUDED.price,
@@ -410,7 +410,7 @@ ON CONFLICT (name) DO UPDATE SET
   updated_at = NOW();
 
 INSERT INTO menu_items (name, category, price, description, is_veg, is_alcoholic, is_available, image_url, tag, prep_time_minutes, updated_at)
-VALUES ('Pina Colada', 'Cocktails (18+)', 379, 'Golden Caribbean spiced rum, rich coconut cream, and pineapple juice blended to smooth bliss.', true, true, true, '/uploads/menu/pina-colada.webp', '18+ Only', 5, NOW())
+VALUES ('Pina Colada', 'Cocktails (18+)', 379, 'Golden Caribbean spiced rum, rich coconut cream, and pineapple juice blended to smooth bliss.', true, true, true, '/uploads/menu/pina-colada.jpg', '18+ Only', 5, NOW())
 ON CONFLICT (name) DO UPDATE SET
   category = EXCLUDED.category,
   price = EXCLUDED.price,
@@ -424,7 +424,7 @@ ON CONFLICT (name) DO UPDATE SET
   updated_at = NOW();
 
 INSERT INTO menu_items (name, category, price, description, is_veg, is_alcoholic, is_available, image_url, tag, prep_time_minutes, updated_at)
-VALUES ('Whiskey Sour', 'Cocktails (18+)', 399, 'Aged Kentucky bourbon whiskey, freshly squeezed lemon juice, simple syrup, and Angostura bitters.', true, true, true, '/uploads/menu/whiskey-sour.webp', '18+ Bar Special', 5, NOW())
+VALUES ('Whiskey Sour', 'Cocktails (18+)', 399, 'Aged Kentucky bourbon whiskey, freshly squeezed lemon juice, simple syrup, and Angostura bitters.', true, true, true, '/uploads/menu/whiskey-sour.jpg', '18+ Bar Special', 5, NOW())
 ON CONFLICT (name) DO UPDATE SET
   category = EXCLUDED.category,
   price = EXCLUDED.price,
@@ -508,7 +508,7 @@ ON CONFLICT (name) DO UPDATE SET
   updated_at = NOW();
 
 INSERT INTO menu_items (name, category, price, description, is_veg, is_alcoholic, is_available, image_url, tag, prep_time_minutes, updated_at)
-VALUES ('Paneer Momos', 'Momos (6 pcs)', 139, 'Fresh grated cottage cheese, garden herbs, and mild ground spices in soft steamed parcels.', true, false, true, '/uploads/menu/paneer-momos.webp', NULL, 10, NOW())
+VALUES ('Paneer Momos', 'Momos (6 pcs)', 139, 'Fresh grated cottage cheese, garden herbs, and mild ground spices in soft steamed parcels.', true, false, true, '/uploads/menu/paneer-momos.jpg', NULL, 10, NOW())
 ON CONFLICT (name) DO UPDATE SET
   category = EXCLUDED.category,
   price = EXCLUDED.price,
@@ -536,7 +536,7 @@ ON CONFLICT (name) DO UPDATE SET
   updated_at = NOW();
 
 INSERT INTO menu_items (name, category, price, description, is_veg, is_alcoholic, is_available, image_url, tag, prep_time_minutes, updated_at)
-VALUES ('Chicken Fried Momos', 'Momos (6 pcs)', 169, 'Deep golden crisp chicken dumplings served with spicy Schezwan dip and garlic mayo.', false, false, true, '/uploads/menu/chicken-fried-momos.webp', NULL, 12, NOW())
+VALUES ('Chicken Fried Momos', 'Momos (6 pcs)', 169, 'Deep golden crisp chicken dumplings served with spicy Schezwan dip and garlic mayo.', false, false, true, '/uploads/menu/chicken-fried-momos.jpg', NULL, 12, NOW())
 ON CONFLICT (name) DO UPDATE SET
   category = EXCLUDED.category,
   price = EXCLUDED.price,
@@ -970,7 +970,7 @@ ON CONFLICT (name) DO UPDATE SET
   updated_at = NOW();
 
 INSERT INTO menu_items (name, category, price, description, is_veg, is_alcoholic, is_available, image_url, tag, prep_time_minutes, updated_at)
-VALUES ('Ember Flat White', 'Coffee & Drinks', 159, 'Double ristretto, microfoam with house Ethiopian blend.', true, false, true, '/uploads/menu/ember-flat-white.webp', NULL, 4, NOW())
+VALUES ('Ember Flat White', 'Coffee & Drinks', 159, 'Double ristretto, microfoam with house Ethiopian blend.', true, false, true, '/uploads/menu/ember-flat-white.jpg', NULL, 4, NOW())
 ON CONFLICT (name) DO UPDATE SET
   category = EXCLUDED.category,
   price = EXCLUDED.price,
@@ -1026,7 +1026,7 @@ ON CONFLICT (name) DO UPDATE SET
   updated_at = NOW();
 
 INSERT INTO menu_items (name, category, price, description, is_veg, is_alcoholic, is_available, image_url, tag, prep_time_minutes, updated_at)
-VALUES ('Dark Belgian Iced Chocolate', 'Coffee & Drinks', 189, '70% single origin cocoa, cold cream, roasted cacao nibs.', true, false, true, '/uploads/menu/dark-belgian-iced-chocolate.webp', NULL, 3, NOW())
+VALUES ('Dark Belgian Iced Chocolate', 'Coffee & Drinks', 189, '70% single origin cocoa, cold cream, roasted cacao nibs.', true, false, true, '/uploads/menu/dark-belgian-iced-chocolate.jpg', NULL, 3, NOW())
 ON CONFLICT (name) DO UPDATE SET
   category = EXCLUDED.category,
   price = EXCLUDED.price,
@@ -1096,7 +1096,7 @@ ON CONFLICT (name) DO UPDATE SET
   updated_at = NOW();
 
 INSERT INTO menu_items (name, category, price, description, is_veg, is_alcoholic, is_available, image_url, tag, prep_time_minutes, updated_at)
-VALUES ('Gourmet Brioche Cafe Burger', 'Artisanal Mains', 269, 'Juicy patty (or crispy paneer), melted vintage cheddar, caramelized onions, truffle sauce.', true, false, true, '/uploads/menu/gourmet-brioche-cafe-burger.webp', 'Must Try', 14, NOW())
+VALUES ('Gourmet Brioche Cafe Burger', 'Artisanal Mains', 269, 'Juicy patty (or crispy paneer), melted vintage cheddar, caramelized onions, truffle sauce.', true, false, true, '/uploads/menu/gourmet-brioche-cafe-burger.jpg', 'Must Try', 14, NOW())
 ON CONFLICT (name) DO UPDATE SET
   category = EXCLUDED.category,
   price = EXCLUDED.price,
@@ -1152,7 +1152,7 @@ ON CONFLICT (name) DO UPDATE SET
   updated_at = NOW();
 
 INSERT INTO menu_items (name, category, price, description, is_veg, is_alcoholic, is_available, image_url, tag, prep_time_minutes, updated_at)
-VALUES ('Crispy Herb & Truffle Fries', 'Bites & Sides', 139, 'Golden hand-cut fries tossed in fresh rosemary, sea salt, served with truffle mayo.', true, false, true, '/uploads/menu/crispy-herb-truffle-fries.webp', 'Crispy', 8, NOW())
+VALUES ('Crispy Herb & Truffle Fries', 'Bites & Sides', 139, 'Golden hand-cut fries tossed in fresh rosemary, sea salt, served with truffle mayo.', true, false, true, '/uploads/menu/crispy-herb-truffle-fries.jpg', 'Crispy', 8, NOW())
 ON CONFLICT (name) DO UPDATE SET
   category = EXCLUDED.category,
   price = EXCLUDED.price,
