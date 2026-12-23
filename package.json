@@ -22,7 +22,8 @@
     "test:kds-items": "tsx tests/kds-items.test.ts",
     "test:order-types": "tsx tests/order-types.test.ts",
     "test:payments": "tsx tests/payment-and-receipts.test.ts",
-    "test:notifications": "tsx tests/notifications.test.ts"
+    "test:notifications": "tsx tests/notifications.test.ts",
+    "test:bi-schema": "tsx tests/bi-schema.test.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
