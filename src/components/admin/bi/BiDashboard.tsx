@@ -97,16 +97,27 @@ export function BiDashboard({ userRole = "owner" }: { userRole?: string | null }
   }
 
   if (!dataset || dataset.bookings.length === 0) {
+    const isError = Boolean(dataset?.error);
     return (
-      <div className="flex min-h-[360px] flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-border bg-card p-8 text-center">
-        <div className="flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
-          <Database className="size-6" />
+      <div
+        className={`flex min-h-[360px] flex-col items-center justify-center gap-4 rounded-2xl border border-dashed bg-card p-8 text-center ${
+          isError ? "border-destructive/40" : "border-border"
+        }`}
+      >
+        <div
+          className={`flex size-12 items-center justify-center rounded-full ${
+            isError ? "bg-destructive/10 text-destructive" : "bg-muted text-muted-foreground"
+          }`}
+        >
+          {isError ? <AlertCircle className="size-6" /> : <Database className="size-6" />}
         </div>
         <div className="max-w-md space-y-1.5">
-          <h2 className="font-display text-xl font-semibold text-foreground">No analytics rows in database yet</h2>
+          <h2 className="font-display text-xl font-semibold text-foreground">
+            {isError ? "Unable to load analytics data" : "No analytics rows in database yet"}
+          </h2>
           <p className="text-xs text-muted-foreground">
-            {dataset?.error
-              ? `Database note: ${dataset.error}`
+            {isError
+              ? dataset?.error
               : "Every number on this dashboard comes strictly from Supabase PostgreSQL views (zero hardcoded data). Connect a staging Supabase project and run Phases 1–2 migrations + optional synthetic seed to populate live charts."}
           </p>
         </div>
@@ -261,16 +272,29 @@ export function BiDashboard({ userRole = "owner" }: { userRole?: string | null }
         </div>
       </div>
 
-      {/* Active Page */}
-      {metrics && (
-        <>
-          {activeTab === "overview" && <BiOverviewTab metrics={metrics} />}
-          {activeTab === "bookings" && <BiBookingsTab metrics={metrics} />}
-          {activeTab === "revenue" && <BiRevenueTab metrics={metrics} />}
-          {activeTab === "customers" && <BiCustomersTab metrics={metrics} />}
-          {activeTab === "insights" && <BiInsightsTab insights={metrics.insights} canExport={permissions.canExportCsv} />}
-          {activeTab === "manage" && <BiDataManagerTab dataset={dataset} permissions={permissions} />}
-        </>
+      {/* Active Page (with filtered empty state guard for analytics tabs) */}
+      {metrics && activeTab !== "manage" && metrics.kpis.totalBookings === 0 ? (
+        <div className="flex min-h-[260px] flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border bg-card p-8 text-center">
+          <Database className="size-8 text-muted-foreground/60" />
+          <h3 className="font-display text-lg font-semibold text-foreground">No bookings match your active filters</h3>
+          <p className="max-w-md text-xs text-muted-foreground">
+            Try widening the IST date range, switching Data Scope to &quot;All&quot;, or clearing status/category filters.
+          </p>
+          <Button variant="outline" size="sm" onClick={() => setFilters(DEFAULT_FILTERS)} className="gap-1.5 text-xs">
+            <RotateCcw className="size-3.5" /> Reset Filters
+          </Button>
+        </div>
+      ) : (
+        metrics && (
+          <>
+            {activeTab === "overview" && <BiOverviewTab metrics={metrics} />}
+            {activeTab === "bookings" && <BiBookingsTab metrics={metrics} />}
+            {activeTab === "revenue" && <BiRevenueTab metrics={metrics} />}
+            {activeTab === "customers" && <BiCustomersTab metrics={metrics} />}
+            {activeTab === "insights" && <BiInsightsTab insights={metrics.insights} canExport={permissions.canExportCsv} />}
+            {activeTab === "manage" && <BiDataManagerTab dataset={dataset} permissions={permissions} />}
+          </>
+        )
       )}
     </div>
   );
