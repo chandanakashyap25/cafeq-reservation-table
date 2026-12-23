@@ -25,7 +25,8 @@
     "test:payments": "tsx tests/payment-and-receipts.test.ts",
     "test:notifications": "tsx tests/notifications.test.ts",
     "test:bi-schema": "tsx tests/bi-schema.test.ts",
-    "test:bi-analytics": "tsx tests/bi-analytics.test.ts"
+    "test:bi-analytics": "tsx tests/bi-analytics.test.ts",
+    "test:bi-dashboard": "tsx tests/bi-dashboard.test.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
