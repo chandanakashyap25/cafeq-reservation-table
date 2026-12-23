@@ -1939,7 +1939,7 @@ function AdminDashboardPage() {
         {activeAdminTab === "wifi" && <WifiSettingsPanel defaultIdentifier={admin?.email} />}
         {activeAdminTab === "bi" && (
           <div className="rounded-2xl border border-border bg-background p-3 sm:p-5 text-foreground shadow-xl">
-            <BiDashboard />
+            <BiDashboard userRole={admin?.role} />
           </div>
         )}
 

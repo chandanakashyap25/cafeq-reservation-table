@@ -15,7 +15,19 @@
 import { getPublicClient } from "./bookings.functions";
 
 export type DataScope = "all" | "real" | "synthetic";
-export type BiTabId = "overview" | "bookings" | "revenue" | "customers" | "insights";
+export type BiTabId = "overview" | "bookings" | "revenue" | "customers" | "insights" | "manage";
+
+export interface MenuCostRow {
+  menu_item_id: string;
+  item_name: string;
+  category_name: string;
+  current_price_inr: number;
+  current_cost_inr: number | null;
+  unit_margin_inr: number | null;
+  gross_margin_pct: number | null;
+  cost_basis: "missing" | "synthetic_estimate" | "actual";
+  is_available: boolean;
+}
 
 export interface BiBookingRow {
   booking_code: string;
@@ -824,12 +836,14 @@ export function computeBiDashboard(dataset: BiDataset, filters: BiFilters): BiMe
   // Build rule-based insights (strict sample-size guards + NO unproven causation)
   const insights = buildRuleBasedInsights({
     totalBookings: scopedBookings.length,
+    completedBookings: completed,
     completedCount: completed.length,
     cancellationRatePct,
     noShowRatePct,
     unrealizedLostInr,
     paymentRisk,
     heatmap,
+    categoryPerf,
     menuEngineering,
     rfmSegments,
     funnelStarted,
@@ -887,12 +901,14 @@ export function computeBiDashboard(dataset: BiDataset, filters: BiFilters): BiMe
 
 function buildRuleBasedInsights(args: {
   totalBookings: number;
+  completedBookings: BiBookingRow[];
   completedCount: number;
   cancellationRatePct: number;
   noShowRatePct: number;
   unrealizedLostInr: number;
   paymentRisk: BiMetrics["paymentRisk"];
   heatmap: BiMetrics["heatmap"];
+  categoryPerf: BiMetrics["categoryPerf"];
   menuEngineering: BiMetrics["menuEngineering"];
   rfmSegments: BiMetrics["rfmSegments"];
   funnelStarted: number;
@@ -1011,7 +1027,141 @@ function buildRuleBasedInsights(args: {
     });
   }
 
+  // 6. Pre-order vs. Order-at-Table AOV comparison (Dine-in only, sample-guarded)
+  const dinePre = args.completedBookings.filter((b) => b.order_type === "DINE_IN" && b.has_preorder);
+  const dineWalk = args.completedBookings.filter((b) => b.order_type === "DINE_IN" && !b.has_preorder);
+  if (dinePre.length >= 20 && dineWalk.length >= 20) {
+    const preAov = dinePre.reduce((s, b) => s + b.revenue_inr, 0) / dinePre.length;
+    const walkAov = dineWalk.reduce((s, b) => s + b.revenue_inr, 0) / dineWalk.length;
+    const diffPct = walkAov > 0 ? round2(((preAov - walkAov) / walkAov) * 100) : 0;
+    out.push({
+      id: "preorder-aov",
+      category: "revenue",
+      severity: diffPct >= 5 ? "positive" : "info",
+      title: "Pre-Order vs. At-Table Basket Size",
+      finding: `Dine-in pre-orders averaged ${formatInr(preAov)} (n=${dinePre.length}) vs. ${formatInr(walkAov)} for order-at-table bookings (n=${dineWalk.length}) — a ${diffPct > 0 ? "+" : ""}${diffPct}% observed difference (not proof that pre-ordering alone drives higher spend).`,
+      recommendation: "Promote top 3 fast-prep Star dishes inside the reservation pre-order step and track whether basket size shifts over 30 days.",
+      sampleSize: dinePre.length + dineWalk.length,
+    });
+  } else {
+    out.push({
+      id: "preorder-insufficient",
+      category: "revenue",
+      severity: "insufficient",
+      title: "Not enough data for pre-order comparison",
+      finding: `Need at least 20 completed pre-order and 20 at-table dine-in bookings (currently ${dinePre.length} and ${dineWalk.length}).`,
+      recommendation: "Keep collecting dine-in orders before evaluating pre-order basket differences.",
+      sampleSize: dinePre.length + dineWalk.length,
+    });
+  }
+
+  // 7. Weekend vs. Weekday Demand Share
+  const wkndOrders = args.completedBookings.filter((b) => b.weekday_num >= 5); // Fri-Sun
+  const wkndShare = args.completedCount > 0 ? round2((wkndOrders.length / args.completedCount) * 100) : 0;
+  if (args.completedCount >= 30) {
+    out.push({
+      id: "weekend-share",
+      category: "operations",
+      severity: wkndShare >= 50 ? "warning" : "info",
+      title: "Weekend Demand Concentration",
+      finding: `Fri–Sun accounts for ${wkndShare}% of completed orders (${wkndOrders.length} of ${args.completedCount}), even though it is only 43% of the week.`,
+      recommendation: "Test weekday afternoon promos (study-pass coffee combos, Mon–Thu 15:00–17:00 IST) to balance kitchen utilization.",
+      sampleSize: args.completedCount,
+    });
+  }
+
+  // 8. Category Concentration Risk
+  const totalCatRev = args.categoryPerf.reduce((s, c) => s + c.revenueInr, 0);
+  if (args.categoryPerf.length >= 3 && totalCatRev > 0) {
+    const top2 = args.categoryPerf.slice(0, 2);
+    const top2Rev = top2.reduce((s, c) => s + c.revenueInr, 0);
+    const top2Share = round2((top2Rev / totalCatRev) * 100);
+    out.push({
+      id: "category-concentration",
+      category: "menu",
+      severity: top2Share >= 40 ? "warning" : "positive",
+      title: "Menu Revenue Diversification",
+      finding: `Top 2 categories (${top2.map((c) => c.category).join(" + ")}) generate ${top2Share}% of item revenue (${formatInr(top2Rev)}).`,
+      recommendation:
+        top2Share >= 40
+          ? "Cross-sell high-margin sides or desserts during checkout to reduce reliance on two categories."
+          : "Revenue is reasonably diversified across categories; maintain balanced seasonal specials.",
+      sampleSize: args.completedCount,
+    });
+  }
+
   return out;
+}
+
+/**
+ * Pure search helper for booking/order history tables (matches code, status, order type, date, payment).
+ */
+export function filterBookingHistory(rows: BiBookingRow[], query: string, statusFilter = "all"): BiBookingRow[] {
+  const q = query.trim().toLowerCase();
+  return rows.filter((r) => {
+    if (statusFilter !== "all" && r.booking_status !== statusFilter) return false;
+    if (!q) return true;
+    return (
+      r.booking_code.toLowerCase().includes(q) ||
+      r.reservation_date_ist.toLowerCase().includes(q) ||
+      r.booking_status.toLowerCase().includes(q) ||
+      r.order_type.toLowerCase().includes(q) ||
+      r.payment_method.toLowerCase().includes(q)
+    );
+  });
+}
+
+/**
+ * Loads editable menu cost metadata from Supabase vw_bi_dim_menu_costs.
+ */
+export async function loadMenuCostRows(): Promise<{ rows: MenuCostRow[]; error?: string }> {
+  const supabase = getPublicClient();
+  if (!supabase) return { rows: [], error: "Supabase is not configured in this environment." };
+  try {
+    const { data, error } = await (supabase as any)
+      .from("vw_bi_dim_menu_costs")
+      .select("*")
+      .order("category_name", { ascending: true })
+      .order("item_name", { ascending: true });
+    if (error) throw error;
+    return {
+      rows: (data ?? []).map((r: any) => ({
+        menu_item_id: String(r.menu_item_id),
+        item_name: String(r.item_name),
+        category_name: String(r.category_name),
+        current_price_inr: Number(r.current_price_inr || 0),
+        current_cost_inr: r.current_cost_inr != null ? Number(r.current_cost_inr) : null,
+        unit_margin_inr: r.unit_margin_inr != null ? Number(r.unit_margin_inr) : null,
+        gross_margin_pct: r.gross_margin_pct != null ? Number(r.gross_margin_pct) : null,
+        cost_basis: r.cost_basis || "missing",
+        is_available: Boolean(r.is_available),
+      })),
+    };
+  } catch (err: any) {
+    return { rows: [], error: err?.message || "Could not load menu cost rows." };
+  }
+}
+
+/**
+ * Updates a menu item's actual COGS cost in Supabase and marks cost_is_estimated = false.
+ */
+export async function updateMenuItemCost(
+  menuItemId: string,
+  costInr: number
+): Promise<{ success: boolean; error?: string }> {
+  if (!Number.isFinite(costInr) || costInr < 0) {
+    return { success: false, error: "Cost must be a non-negative number." };
+  }
+  const supabase = getPublicClient();
+  if (!supabase) {
+    return { success: false, error: "Database not connected. Connect staging Supabase to save cost changes." };
+  }
+  const { error } = await (supabase as any)
+    .from("menu_items")
+    .update({ cost: Math.round(costInr * 100) / 100, cost_is_estimated: false })
+    .eq("id", menuItemId);
+  if (error) return { success: false, error: error.message };
+  return { success: true };
 }
 
 /**

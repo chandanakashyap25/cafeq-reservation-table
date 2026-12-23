@@ -26,7 +26,8 @@
     "test:notifications": "tsx tests/notifications.test.ts",
     "test:bi-schema": "tsx tests/bi-schema.test.ts",
     "test:bi-analytics": "tsx tests/bi-analytics.test.ts",
-    "test:bi-dashboard": "tsx tests/bi-dashboard.test.ts"
+    "test:bi-dashboard": "tsx tests/bi-dashboard.test.ts",
+    "test:bi-phase4": "tsx tests/bi-phase4.test.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

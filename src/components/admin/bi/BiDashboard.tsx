@@ -12,6 +12,7 @@ import {
   Users,
   AlertCircle,
   Database,
+  SlidersHorizontal,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -29,6 +30,8 @@ import { BiBookingsTab } from "./BiBookingsTab";
 import { BiRevenueTab } from "./BiRevenueTab";
 import { BiCustomersTab } from "./BiCustomersTab";
 import { BiInsightsTab } from "./BiInsightsTab";
+import { BiDataManagerTab } from "./BiDataManagerTab";
+import { getBiPermissions } from "@/lib/bi-rbac";
 
 const BI_TABS: Array<{ id: BiTabId; label: string; Icon: typeof BarChart3 }> = [
   { id: "overview", label: "Overview", Icon: BarChart3 },
@@ -36,6 +39,7 @@ const BI_TABS: Array<{ id: BiTabId; label: string; Icon: typeof BarChart3 }> = [
   { id: "revenue", label: "Revenue", Icon: TrendingUp },
   { id: "customers", label: "Customers", Icon: Users },
   { id: "insights", label: "Insights", Icon: Lightbulb },
+  { id: "manage", label: "Manage & Export", Icon: SlidersHorizontal },
 ];
 
 const DEFAULT_FILTERS: BiFilters = {
@@ -46,7 +50,8 @@ const DEFAULT_FILTERS: BiFilters = {
   dataScope: "all",
 };
 
-export function BiDashboard() {
+export function BiDashboard({ userRole = "owner" }: { userRole?: string | null }) {
+  const permissions = useMemo(() => getBiPermissions(userRole), [userRole]);
   const [activeTab, setActiveTab] = useState<BiTabId>("overview");
   const [dataset, setDataset] = useState<BiDataset | null>(null);
   const [loading, setLoading] = useState(true);
@@ -123,9 +128,11 @@ export function BiDashboard() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <Button variant="outline" size="sm" onClick={handleExportSummary} className="gap-1.5 text-xs">
-              <Download className="size-3.5" /> Export Daily CSV
-            </Button>
+            {permissions.canExportCsv && (
+              <Button variant="outline" size="sm" onClick={handleExportSummary} className="gap-1.5 text-xs">
+                <Download className="size-3.5" /> Export Daily CSV
+              </Button>
+            )}
             <Button variant="outline" size="sm" onClick={fetchData} className="gap-1.5 text-xs">
               <RefreshCw className="size-3.5" /> Refresh
             </Button>
@@ -261,7 +268,8 @@ export function BiDashboard() {
           {activeTab === "bookings" && <BiBookingsTab metrics={metrics} />}
           {activeTab === "revenue" && <BiRevenueTab metrics={metrics} />}
           {activeTab === "customers" && <BiCustomersTab metrics={metrics} />}
-          {activeTab === "insights" && <BiInsightsTab insights={metrics.insights} />}
+          {activeTab === "insights" && <BiInsightsTab insights={metrics.insights} canExport={permissions.canExportCsv} />}
+          {activeTab === "manage" && <BiDataManagerTab dataset={dataset} permissions={permissions} />}
         </>
       )}
     </div>
