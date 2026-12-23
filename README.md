@@ -236,6 +236,7 @@ Projected next 30-day revenue: **₹2,61,952.73** (saved in `analytics/outputs/r
 - **Preserved features:** Customer discovery, menu, events, reviews, table reservation, pre-order cart, Razorpay/UPI checkout, Kitchen KDS (`/kitchen`), WiFi access (`/api/wifi`), and all 6 original `/admin` tabs.
 - **No secrets in frontend or Git:** `SUPABASE_SERVICE_ROLE_KEY`, payment secrets, and notification keys are strictly server-only.
 - **Temporary dev auth notice:** The legacy browser auth (`src/lib/auth.ts`) is retained temporarily for development compatibility and is **not production-secure**. See:
+  - [`docs/POWER_BI_AND_EXCEL_GUIDE.md`](docs/POWER_BI_AND_EXCEL_GUIDE.md) — Star schema, copy-paste DAX measures, and Excel Pivot guide.
   - [`docs/SECURITY_NOTES.md`](docs/SECURITY_NOTES.md) — Hardening summary & PGlite vs. Supabase limitations.
   - [`docs/SECURITY_CLEANUP_PLAN.md`](docs/SECURITY_CLEANUP_PLAN.md) — Credential rotation & Supabase Auth migration plan.
   - [`docs/KNOWN_ISSUES.md`](docs/KNOWN_ISSUES.md) — Pre-existing deferred test failures & historical migration notes.
