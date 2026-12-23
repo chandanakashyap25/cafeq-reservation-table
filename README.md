@@ -196,7 +196,32 @@ jupyter notebook cafeq_eda_and_forecasting.ipynb
 
 ---
 
-## 🖼️ Screenshots Checklist (To Capture After Connecting Staging DB)
+## 🖼️ Python EDA & Forecasting Charts (Generated from Synthetic Data)
+
+All 6 charts below are generated directly from `analytics/data/*.csv` (`is_synthetic = true`, `Asia/Kolkata`) via `analytics/eda_cafeq.py` and `analytics/forecast_revenue.py`:
+
+| Monthly Revenue & Est. Profit | Weekday × Hour Heatmap (IST) |
+|---|---|
+| ![Monthly Revenue & Est. Profit](analytics/outputs/01_monthly_revenue_profit.png) | ![Weekday x Hour Heatmap](analytics/outputs/02_weekday_hour_heatmap.png) |
+
+| Category Profit & Margin (Est. COGS) | RFM Segment Revenue |
+|---|---|
+| ![Category Profit & Margin](analytics/outputs/03_category_profit_margin.png) | ![RFM Segment Revenue](analytics/outputs/04_rfm_segment_revenue.png) |
+
+| Cohort Retention Matrix | 30-Day Revenue Forecast (80% Interval) |
+|---|---|
+| ![Cohort Retention](analytics/outputs/05_cohort_retention.png) | ![30-Day Revenue Forecast](analytics/outputs/06_revenue_forecast_30d.png) |
+
+### Forecast Backtest (Last 28-Day Holdout, INR)
+| Model | MAE | RMSE | MAPE % |
+|---|---:|---:|---:|
+| **Weekday-Seasonal Avg (Selected)** | ₹2,355.81 | ₹2,781.29 | **31.21%** |
+| Holt-Winters (Add, 7d) | ₹2,730.62 | ₹3,190.75 | 46.98% |
+| 7-Day Moving Avg (Baseline) | ₹3,584.24 | ₹4,261.97 | 66.41% |
+
+Projected next 30-day revenue: **₹2,61,952.73** (saved in `analytics/outputs/revenue_forecast_30d.csv`).
+
+### Dashboard Screenshots Checklist (After Connecting Staging Supabase)
 | View | Suggested Path | What to Show |
 |---|---|---|
 | Overview Tab | `docs/screenshots/bi-overview.png` | KPI grid, daily line chart, order type donut, amber synthetic badge |
@@ -204,7 +229,6 @@ jupyter notebook cafeq_eda_and_forecasting.ipynb
 | Revenue Tab | `docs/screenshots/bi-revenue.png` | Monthly revenue/profit combo chart, Menu Engineering BCG table |
 | Customers Tab | `docs/screenshots/bi-customers.png` | RFM segments, monthly cohort retention matrix, At-Risk win-back list |
 | Insights & Manage | `docs/screenshots/bi-insights.png` | Rule-based insights with recommendations + editable COGS manager |
-| Power BI / Python | `docs/screenshots/python-eda.png` | Generated charts from `analytics/outputs/` |
 
 ---
 
